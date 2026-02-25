@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>束海峰 · 健康日记</title>
+
+<!-- PWA 必要配置 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f8ef7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="健康日记">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<!-- SEO / 分享 -->
+<meta name="description" content="束海峰专属健康监测与AI周报分析">
+<meta property="og:title" content="健康日记">
+<meta property="og:description" content="每日记录，每周AI分析，专属健康管理">
+<meta property="og:image" content="icon-512.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:     #070b14;
+  --bg2:    #0d1424;
+  --bg3:    #131c30;
+  --card:   #111827;
+  --line:   rgba(255,255,255,0.06);
+  --a:      #4f8ef7;
+  --a2:     #00d4c8;
+  --green:  #22c55e;
+  --yellow: #eab308;
+  --red:    #f43f5e;
+  --orange: #fb923c;
+  --purple: #a78bfa;
+  --text:   #e2e8f0;
+  --t2:     #8899b0;
+  --t3:     #3d5070;
+  --r:      14px;
+  --font:   'Noto Sans SC', sans-serif;
+  --mono:   'JetBrains Mono', monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  max-width:430px;
+  margin:0 auto;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+::-webkit-scrollbar{display:none}
+
+/* ── Ambient ── */
+.ambient{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,142,247,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 85% 80%, rgba(0,212,200,.05) 0%, transparent 60%);
+}
+
+.app{position:relative;z-index:1;padding-bottom:96px}
+
+/* ── Status ── */
+.sbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 20px 0;
+  font-size:11px;color:var(--t3);font-family:var(--mono);
+}
+
+/* ── Header ── */
+.hdr{
+  padding:18px 20px 0;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.hdr-title{font-size:24px;font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(135deg,#e2e8f0 40%,#4f8ef7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{font-size:11px;color:var(--t3);margin-top:3px;font-family:var(--mono)}
+.avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#fff;flex-shrink:0;
+}
+
+/* ── Week Selector ── */
+.week-sel{
+  margin:16px 20px 0;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg3);border-radius:12px;padding:10px 14px;
+  border:1px solid var(--line);
+}
+.wk-arrow{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--card);border:none;color:var(--t2);
+  font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;
+}
+.wk-arrow:active{background:var(--a);color:#fff}
+.wk-label{font-size:13px;font-weight:600;color:var(--text);font-family:var(--mono)}
+.wk-range{font-size:10px;color:var(--t3);text-align:center;margin-top:1px}
+
+/* ── Nav Tabs ── */
+.tabs{
+  display:flex;gap:0;
+  margin:14px 20px 0;
+  background:var(--bg3);border-radius:12px;padding:4px;
+  border:1px solid var(--line);
+}
+.tab{
+  flex:1;padding:8px 2px;
+  border:none;background:transparent;
+  color:var(--t3);font-size:11px;font-weight:600;
+  border-radius:9px;cursor:pointer;
+  transition:.2s;font-family:var(--font);
+  white-space:nowrap;
+}
+.tab.on{background:var(--a);color:#fff;box-shadow:0 2px 14px rgba(79,142,247,.4)}
+
+/* ── Pages ── */
+.page{display:none;padding:16px 20px 0}
+.page.on{display:block}
+
+/* ── Section ── */
+.sec{margin-bottom:20px}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-title{font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.08em;text-transform:uppercase}
+.sec-act{font-size:11px;color:var(--a);cursor:pointer;font-weight:600}
+
+/* ── Card ── */
+.card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--line);
+  overflow:hidden;
+}
+.card-pad{padding:16px}
+
+/* ── Input Form ── */
+.day-row{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:3px;margin-bottom:6px;
+}
+.day-hd{
+  text-align:center;font-size:9px;color:var(--t3);
+  font-family:var(--mono);padding:4px 0;
+}
+.day-cell-inp{
+  display:flex;flex-direction:column;align-items:center;
+  gap:3px;
+}
+.day-date{font-size:9px;color:var(--t3);font-family:var(--mono);text-align:center}
+.mini-inp{
+  width:100%;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--line);
+  color:var(--text);font-size:10px;text-align:center;
+  padding:5px 2px;outline:none;
+  font-family:var(--mono);
+  transition:.15s;
+}
+.mini-inp:focus{border-color:var(--a);background:rgba(79,142,247,.07)}
+.mini-inp::placeholder{color:var(--t3);font-size:9px}
+.inp-label{
+  font-size:10px;color:var(--t2);font-weight:600;
+  padding:10px 16px 4px;letter-spacing:.04em;
+  display:flex;align-items:center;gap:6px;
+}
+.inp-unit{font-size:9px;color:var(--t3);font-weight:400}
+
+/* ── Analyze Button ── */
+.analyze-btn{
+  width:100%;padding:15px;margin-top:16px;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  border:none;border-radius:var(--r);
+  color:#fff;font-size:15px;font-weight:800;
+  cursor:pointer;font-family:var(--font);
+  letter-spacing:.03em;
+  box-shadow:0 4px 24px rgba(79,142,247,.35);
+  transition:.2s;position:relative;overflow:hidden;
+}
+.analyze-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:translateX(-100%);
+}
+.analyze-btn:not(:disabled):active{transform:scale(.98)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed}
+.analyze-btn.loading::after{
+  animation:shimmer 1.2s infinite;
+}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* ── Report ── */
+.report-wrap{margin-top:16px}
+
+/* Score Summary */
+.score-banner{
+  background:linear-gradient(135deg,#0f2746,#061830);
+  border:1px solid rgba(79,142,247,.2);
+  border-radius:18px;padding:20px;
+  position:relative;overflow:hidden;
+  margin-bottom:12px;
+}
+.score-banner::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;
+  width:180px;height:180px;
+  background:radial-gradient(circle,rgba(79,142,247,.12),transparent 70%);
+}
+.sb-top{display:flex;justify-content:space-between;align-items:flex-start}
+.sb-label{font-size:11px;color:#93c5fd;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.sb-score{
+  font-size:64px;font-weight:900;font-family:var(--mono);line-height:1;
+  background:linear-gradient(135deg,#60a5fa,#34d399);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sb-grade{font-size:13px;color:#93c5fd;margin-top:2px}
+.sb-ring{width:76px;height:76px}
+.sb-metrics{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:8px;margin-top:14px;
+  padding-top:14px;border-top:1px solid rgba(255,255,255,.06);
+}
+.sb-m{text-align:center}
+.sb-m-val{font-size:14px;font-weight:700;font-family:var(--mono)}
+.sb-m-key{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* Insight Cards */
+.insight-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.insight{
+  border-radius:14px;padding:14px;
+  display:flex;gap:12px;
+  animation:fadeUp .4s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.insight:nth-child(2){animation-delay:.08s}
+.insight:nth-child(3){animation-delay:.16s}
+.insight:nth-child(4){animation-delay:.24s}
+.insight:nth-child(5){animation-delay:.32s}
+.insight-bad{background:rgba(244,63,94,.07);border:1px solid rgba(244,63,94,.18)}
+.insight-warn{background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.18)}
+.insight-good{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18)}
+.insight-info{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.18)}
+.ins-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.ins-body{flex:1}
+.ins-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.ins-bad .ins-title{color:#fb7185}
+.ins-warn .ins-title{color:#facc15}
+.ins-good .ins-title{color:#4ade80}
+.ins-info .ins-title{color:#60a5fa}
+.ins-text{font-size:12px;color:var(--t2);line-height:1.6}
+.ins-action{
+  margin-top:8px;font-size:11px;font-weight:600;
+  padding:5px 12px;border-radius:20px;display:inline-block;
+}
+.ins-bad .ins-action{background:rgba(244,63,94,.15);color:#fb7185}
+.ins-warn .ins-action{background:rgba(234,179,8,.15);color:#facc15}
+.ins-good .ins-action{background:rgba(34,197,94,.15);color:#4ade80}
+.ins-info .ins-action{background:rgba(79,142,247,.15);color:#60a5fa}
+
+/* Next Week Plan */
+.plan-card{
+  background:var(--card);border-radius:var(--r);
+  border:1px solid var(--line);margin-bottom:12px;
+  overflow:hidden;
+}
+.plan-header{
+  padding:12px 16px;
+  background:linear-gradient(90deg,rgba(79,142,247,.1),transparent);
+  border-bottom:1px solid var(--line);
+  font-size:13px;font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.plan-day{
+  padding:10px 16px;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;gap:10px;
+}
+.plan-day:last-child{border-bottom:none}
+.plan-day-label{
+  font-size:10px;font-weight:700;color:var(--t3);
+  font-family:var(--mono);width:24px;flex-shrink:0;padding-top:1px;
+}
+.plan-day-content{flex:1}
+.plan-day-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.plan-day-detail{font-size:11px;color:var(--t2);line-height:1.5}
+.plan-tag{
+  font-size:9px;padding:2px 7px;border-radius:10px;margin-right:4px;
+  display:inline-block;margin-bottom:3px;font-weight:600;
+}
+.tag-diet{background:rgba(34,197,94,.15);color:#4ade80}
+.tag-ex{background:rgba(251,146,60,.15);color:#fb923c}
+.tag-rest{background:rgba(167,139,250,.15);color:#c4b5fd}
+.tag-check{background:rgba(79,142,247,.15);color:#60a5fa}
+
+/* Goals */
+.goals-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.goal-item{
+  background:var(--card);border-radius:12px;
+  border:1px solid var(--line);
+  padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+}
+.goal-icon{font-size:22px;flex-shrink:0}
+.goal-body{flex:1}
+.goal-name{font-size:12px;font-weight:600;color:var(--text)}
+.goal-desc{font-size:11px;color:var(--t3);margin-top:2px}
+.goal-val{
+  font-size:14px;font-weight:800;font-family:var(--mono);
+  text-align:right;
+}
+
+/* Loading State */
+.loading-state{
+  display:flex;flex-direction:column;align-items:center;
+  padding:40px 20px;gap:16px;
+}
+.loading-spinner{
+  width:44px;height:44px;
+  border:3px solid var(--bg3);
+  border-top-color:var(--a);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-dots{display:flex;gap:6px}
+.ld{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--a);
+  animation:pulse 1.2s ease infinite;
+}
+.ld:nth-child(2){animation-delay:.2s}
+.ld:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.loading-text{font-size:13px;color:var(--t2);text-align:center;line-height:1.7}
+
+/* History list */
+.hist-item{
+  padding:12px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:.15s;
+}
+.hist-item:last-child{border-bottom:none}
+.hist-item:active{background:rgba(255,255,255,.03)}
+.hist-score-badge{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;font-family:var(--mono);
+  flex-shrink:0;
+}
+.hist-info{flex:1}
+.hist-week{font-size:13px;font-weight:600}
+.hist-range{font-size:10px;color:var(--t3);margin-top:2px;font-family:var(--mono)}
+.hist-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.hist-tag{font-size:9px;padding:1px 7px;border-radius:10px;font-weight:600}
+.chevron{color:var(--t3);font-size:12px}
+
+/* Quick stats row */
+.qstats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:8px;margin-bottom:12px;
+}
+.qstat{
+  background:var(--card);border-radius:12px;
+  border:1px solid var(--line);
+  padding:12px 10px;text-align:center;
+}
+.qstat-val{font-size:18px;font-weight:800;font-family:var(--mono)}
+.qstat-key{font-size:9px;color:var(--t3);margin-top:3px}
+
+/* Bottom Nav */
+.bnav{
+  position:fixed;bottom:0;
+  left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(7,11,20,.96);
+  backdrop-filter:blur(24px);
+  border-top:1px solid var(--line);
+  display:flex;padding:8px 0 20px;
+  z-index:200;
+}
+.bni{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;cursor:pointer;padding:4px;
+}
+.bni-icon{font-size:22px;transition:.2s}
+.bni-label{font-size:9px;color:var(--t3);font-weight:600;letter-spacing:.03em}
+.bni.on .bni-icon{transform:scale(1.15)}
+.bni.on .bni-label{color:var(--a)}
+
+/* Toast */
+.toast{
+  position:fixed;top:60px;left:50%;
+  transform:translateX(-50%) translateY(-10px);
+  background:var(--green);color:#fff;
+  padding:9px 20px;border-radius:30px;
+  font-size:12px;font-weight:700;
+  z-index:500;opacity:0;
+  transition:.3s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Misc */
+.badge{
+  display:inline-block;font-size:10px;font-weight:600;
+  padding:2px 8px;border-radius:20px;
+}
+.badge-red{background:rgba(244,63,94,.15);color:#fb7185}
+.badge-yellow{background:rgba(234,179,8,.15);color:#facc15}
+.badge-green{background:rgba(34,197,94,.15);color:#4ade80}
+.badge-blue{background:rgba(79,142,247,.15);color:#60a5fa}
+
+.divider{height:1px;background:var(--line);margin:12px 0}
+.empty{padding:40px 20px;text-align:center;color:var(--t3);font-size:13px}
+
+/* Animate pages in */
+.page.on > *{animation:fadeUp .3s ease both}
+.page.on > *:nth-child(1){animation-delay:.02s}
+.page.on > *:nth-child(2){animation-delay:.06s}
+.page.on > *:nth-child(3){animation-delay:.10s}
+.page.on > *:nth-child(4){animation-delay:.14s}
+.page.on > *:nth-child(5){animation-delay:.18s}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="app">
+
+<!-- Status -->
+<div class="sbar">
+  <span id="clock">09:41</span>
+  <span style="letter-spacing:2px">▪ ▪ ▪</span>
+</div>
+
+<!-- Header -->
+<div class="hdr">
+  <div>
+    <div class="hdr-title">健康周报</div>
+    <div class="hdr-sub" id="todayStr">2025年第52周</div>
+  </div>
+  <div class="avatar">束</div>
+</div>
+
+<!-- Week Selector -->
+<div class="week-sel">
+  <button class="wk-arrow" onclick="changeWeek(-1)">◀</button>
+  <div style="text-align:center">
+    <div class="wk-label" id="wkLabel">本周 (第52周)</div>
+    <div class="wk-range" id="wkRange">2025.12.15 — 2025.12.21</div>
+  </div>
+  <button class="wk-arrow" onclick="changeWeek(1)">▶</button>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab on" onclick="goTab('input')">📝 录入</button>
+  <button class="tab" onclick="goTab('report')">🤖 AI周报</button>
+  <button class="tab" onclick="goTab('plan')">📅 下周计划</button>
+  <button class="tab" onclick="goTab('history')">📊 历史</button>
+</div>
+
+<!-- ═══════════ TAB: INPUT ═══════════ -->
+<div class="page on" id="pg-input">
+
+  <div class="sec">
+    <div class="sec-hdr">
+      <div class="sec-title">🏃 每日运动（分钟）</div>
+      <div class="sec-act" onclick="fillSample()">填入示例</div>
+    </div>
+    <div class="card">
+      <div class="inp-label">步数 <span class="inp-unit">步/天（目标10000）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="hdr-days"></div>
+        <div class="day-row" id="inp-steps"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">有氧运动 <span class="inp-unit">分钟（快走/游泳/骑车）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-cardio"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">颈腰椎拉伸 <span class="inp-unit">分钟/天</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-stretch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hdr"><div class="sec-title">🥗 每日饮食</div></div>
+    <div class="card">
+      <div class="inp-label">热量摄入 <span class="inp-unit">kcal/天（目标≤1900）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-cal"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">饮水量 <span class="inp-unit">ml/天（目标≥2000）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-water"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">高嘌呤食物 <span class="inp-unit">次/天（0=无，1=有）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-purine"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hdr"><div class="sec-title">❤️ 每日体征</div></div>
+    <div class="card">
+      <div class="inp-label">收缩压 <span class="inp-unit">mmHg（目标&lt;130）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-sbp"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">体重 <span class="inp-unit">kg（目标72kg）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-weight"></div>
+      </div>
+      <div class="inp-label" style="border-top:1px solid var(--line)">睡眠时长 <span class="inp-unit">小时/天（目标7-8h）</span></div>
+      <div style="padding:0 12px 10px">
+        <div class="day-row" id="inp-sleep"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+    🤖 生成本周AI健康分析
+  </button>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ═══════════ TAB: REPORT ═══════════ -->
+<div class="page" id="pg-report">
+  <div id="report-content">
+    <div class="empty">
+      <div style="font-size:40px;margin-bottom:12px">🤖</div>
+      <div style="font-weight:600;color:var(--t2);margin-bottom:6px">暂无分析报告</div>
+      <div>请先在「录入」页填写本周数据<br>然后点击「生成AI健康分析」</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: PLAN ═══════════ -->
+<div class="page" id="pg-plan">
+  <div id="plan-content">
+    <div class="empty">
+      <div style="font-size:40px;margin-bottom:12px">📅</div>
+      <div style="font-weight:600;color:var(--t2);margin-bottom:6px">下周计划待生成</div>
+      <div>完成本周数据录入并分析后<br>AI将自动生成个性化下周计划</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: HISTORY ═══════════ -->
+<div class="page" id="pg-history">
+  <div class="sec">
+    <div class="sec-hdr"><div class="sec-title">📈 历史周报</div></div>
+    <div class="qstats" id="hist-stats">
+      <div class="qstat">
+        <div class="qstat-val" style="color:var(--a)">—</div>
+        <div class="qstat-key">已记录周数</div>
+      </div>
+      <div class="qstat">
+        <div class="qstat-val" style="color:var(--green)">—</div>
+        <div class="qstat-key">平均评分</div>
+      </div>
+      <div class="qstat">
+        <div class="qstat-val" style="color:var(--orange)">—</div>
+        <div class="qstat-key">体重变化</div>
+      </div>
+      <div class="qstat">
+        <div class="qstat-val" style="color:var(--purple)">—</div>
+        <div class="qstat-key">最佳连续</div>
+      </div>
+    </div>
+    <div class="card" id="hist-list">
+      <div class="empty">暂无历史记录</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- Bottom Nav -->
+<div class="bnav">
+  <div class="bni on" id="bni-0" onclick="goBnav(0,'input')">
+    <div class="bni-icon">📝</div>
+    <div class="bni-label">录入</div>
+  </div>
+  <div class="bni" id="bni-1" onclick="goBnav(1,'report')">
+    <div class="bni-icon">🤖</div>
+    <div class="bni-label">AI周报</div>
+  </div>
+  <div class="bni" id="bni-2" onclick="goBnav(2,'plan')">
+    <div class="bni-icon">📅</div>
+    <div class="bni-label">计划</div>
+  </div>
+  <div class="bni" id="bni-3" onclick="goBnav(3,'history')">
+    <div class="bni-icon">📊</div>
+    <div class="bni-label">历史</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════
+// CONSTANTS & STATE
+// ════════════════════════════════
+const DAYS = ['一','二','三','四','五','六','日'];
+const FIELDS = [
+  {id:'steps',   label:'步数',   ph:'8000'},
+  {id:'cardio',  label:'有氧',   ph:'30'},
+  {id:'stretch', label:'拉伸',   ph:'10'},
+  {id:'cal',     label:'热量',   ph:'1800'},
+  {id:'water',   label:'饮水',   ph:'1800'},
+  {id:'purine',  label:'嘌呤',   ph:'0'},
+  {id:'sbp',     label:'血压',   ph:'128'},
+  {id:'weight',  label:'体重',   ph:'79.2'},
+  {id:'sleep',   label:'睡眠',   ph:'7'},
+];
+
+let curWeekOffset = 0; // 0 = this week
+let weekHistory = JSON.parse(localStorage.getItem('wh_history')||'[]');
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+function init(){
+  updateClock();
+  setInterval(updateClock, 1000);
+  buildWeekInputs();
+  updateWeekDisplay();
+  renderHistory();
+}
+
+function updateClock(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0');
+  const m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent=`${h}:${m}`;
+}
+
+function getWeekDates(offset=0){
+  const now=new Date();
+  const day=now.getDay()||7; // Mon=1...Sun=7
+  const mon=new Date(now);
+  mon.setDate(now.getDate()-day+1+offset*7);
+  const dates=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(mon);
+    d.setDate(mon.getDate()+i);
+    dates.push(d);
+  }
+  return dates;
+}
+
+function getWeekNum(d){
+  const start=new Date(d.getFullYear(),0,1);
+  return Math.ceil(((d-start)/86400000+start.getDay()+1)/7);
+}
+
+function fmtDate(d){
+  return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function updateWeekDisplay(){
+  const dates=getWeekDates(curWeekOffset);
+  const wn=getWeekNum(dates[0]);
+  const label = curWeekOffset===0 ? `本周 (第${wn}周)` :
+                curWeekOffset===-1 ? `上周 (第${wn}周)` :
+                `第${wn}周`;
+  document.getElementById('wkLabel').textContent=label;
+  document.getElementById('wkRange').textContent=`${dates[0].getFullYear()}.${fmtDate(dates[0])} — ${fmtDate(dates[6])}`;
+  // Update day headers
+  document.querySelectorAll('.day-date').forEach((el,i)=>{
+    el.textContent=fmtDate(dates[i]);
+  });
+  // Highlight today
+  document.querySelectorAll('.mini-inp').forEach((inp)=>{
+    const di=parseInt(inp.dataset.day);
+    const today=new Date();
+    if(dates[di].toDateString()===today.toDateString()){
+      inp.style.borderColor='rgba(79,142,247,.4)';
+    }
+  });
+}
+
+function changeWeek(dir){
+  curWeekOffset+=dir;
+  if(curWeekOffset>0) curWeekOffset=0; // can't go into future
+  updateWeekDisplay();
+  // Load saved data for this week if exists
+  loadWeekData();
+}
+
+// ════════════════════════════════
+// BUILD INPUTS
+// ════════════════════════════════
+function buildWeekInputs(){
+  // Headers
+  const hdrEl=document.getElementById('hdr-days');
+  hdrEl.innerHTML='';
+  DAYS.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='day-hd';
+    el.textContent=d;
+    hdrEl.appendChild(el);
+  });
+
+  FIELDS.forEach(f=>{
+    const container=document.getElementById(`inp-${f.id}`);
+    if(!container) return;
+    container.innerHTML='';
+    for(let i=0;i<7;i++){
+      const wrap=document.createElement('div');
+      wrap.className='day-cell-inp';
+      const dateLabel=document.createElement('div');
+      dateLabel.className='day-date';
+      dateLabel.textContent='';
+      const inp=document.createElement('input');
+      inp.className='mini-inp';
+      inp.type='number';
+      inp.placeholder=f.ph;
+      inp.dataset.field=f.id;
+      inp.dataset.day=i;
+      inp.id=`f_${f.id}_${i}`;
+      inp.inputmode='decimal';
+      // auto-save on change
+      inp.addEventListener('change',autoSave);
+      wrap.appendChild(dateLabel);
+      wrap.appendChild(inp);
+      container.appendChild(wrap);
+    }
+  });
+  updateWeekDisplay();
+}
+
+// ════════════════════════════════
+// DATA COLLECTION
+// ════════════════════════════════
+function collectData(){
+  const data={};
+  FIELDS.forEach(f=>{
+    data[f.id]=[];
+    for(let i=0;i<7;i++){
+      const v=document.getElementById(`f_${f.id}_${i}`)?.value;
+      data[f.id].push(v===''||v===undefined||v===null ? null : parseFloat(v));
+    }
+  });
+  return data;
+}
+
+function avg(arr){
+  const valid=arr.filter(v=>v!==null&&!isNaN(v));
+  if(!valid.length) return null;
+  return valid.reduce((a,b)=>a+b,0)/valid.length;
+}
+function sum(arr){
+  return arr.filter(v=>v!==null&&!isNaN(v)).reduce((a,b)=>a+b,0);
+}
+function countAbove(arr,thr){return arr.filter(v=>v!==null&&v>thr).length}
+function countBelow(arr,thr){return arr.filter(v=>v!==null&&v<thr).length}
+function countFilled(arr){return arr.filter(v=>v!==null&&!isNaN(v)).length}
+
+function autoSave(){
+  const key=`wh_data_${curWeekOffset}`;
+  localStorage.setItem(key, JSON.stringify(collectData()));
+}
+
+function loadWeekData(){
+  const key=`wh_data_${curWeekOffset}`;
+  const saved=JSON.parse(localStorage.getItem(key)||'null');
+  if(!saved) return;
+  FIELDS.forEach(f=>{
+    if(!saved[f.id]) return;
+    saved[f.id].forEach((v,i)=>{
+      const inp=document.getElementById(`f_${f.id}_${i}`);
+      if(inp && v!==null) inp.value=v;
+    });
+  });
+}
+
+function fillSample(){
+  const sample={
+    steps:  [7200,9800,6500,11200,8900,5300,6100],
+    cardio: [35,  0,  40,  50,   35,  0,  30],
+    stretch:[10,  10, 15,  10,   10,  0,  15],
+    cal:    [1850,2100,1780,1650,1920,2300,1750],
+    water:  [1600,1800,2100,2200,1900,1500,2000],
+    purine: [0,   1,   0,   0,   0,   1,   0],
+    sbp:    [128, 132, 126, 130, 134, 138, 129],
+    weight: [79.2,79.1,79.3,79.0,78.9,79.4,79.1],
+    sleep:  [7,   6.5, 7.5, 7,   6,   8,   7],
+  };
+  FIELDS.forEach(f=>{
+    if(!sample[f.id]) return;
+    sample[f.id].forEach((v,i)=>{
+      const inp=document.getElementById(`f_${f.id}_${i}`);
+      if(inp) inp.value=v;
+    });
+  });
+  autoSave();
+  showToast('✓ 示例数据已填入');
+}
+
+// ════════════════════════════════
+// AI ANALYSIS — calls Claude API
+// ════════════════════════════════
+async function runAnalysis(){
+  const data=collectData();
+  const filled=countFilled(data.steps)+countFilled(data.cal)+countFilled(data.sbp);
+  if(filled<3){
+    showToast('⚠️ 请至少填入3天以上数据');
+    return;
+  }
+  autoSave();
+
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;
+  btn.classList.add('loading');
+  btn.textContent='🤖 AI正在分析您的数据...';
+
+  // Switch to report tab and show loading
+  goTab('report');
+  document.getElementById('report-content').innerHTML=`
+    <div class="loading-state">
+      <div class="loading-spinner"></div>
+      <div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+      <div class="loading-text">
+        正在分析您本周的<br>运动、饮食、体征数据<br><br>
+        <span style="color:var(--t3);font-size:11px">基于您的体检报告定制分析中...</span>
+      </div>
+    </div>`;
+
+  const prompt = buildPrompt(data);
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:`你是束海峰的专属健康顾问，同时具备运动医学和营养学专业知识。
+束海峰的体检关键情况：
+- 血尿酸437μmol/L（偏高，参考208-428），持续三年上升，痛风风险
+- BMI 29.6（超重），目标降至72kg（BMI<27）
+- 血压132/72mmHg（正常高值），有高血压风险
+- 轻度脂肪肝（连续三年）
+- 颈椎（C5-6）和腰椎（L4-5,L5-S1）椎间盘问题
+- 胃蛋白酶原Ⅰ偏低（53.29ng/mL），建议做胃镜
+- 甲状腺右叶结节（TI-RADS 3类）
+- 血糖和心脑血管指标正常，是积极信号
+
+你的回复必须是严格的JSON，不要有任何其他文字，格式如下：
+{
+  "weekScore": 数字(0-100),
+  "grade": "文字等级如优秀/良好/待改善",
+  "avgSteps": 数字,
+  "avgCalories": 数字,
+  "avgSleep": 数字,
+  "exerciseDays": 数字,
+  "insights": [
+    {
+      "type": "bad|warn|good|info",
+      "icon": "emoji",
+      "title": "简短标题",
+      "text": "详细分析（2-3句，结合体检数据）",
+      "action": "具体行动建议"
+    }
+  ],
+  "nextWeekGoals": [
+    {"icon":"emoji","name":"目标名称","desc":"具体数值和方法","value":"目标值","color":"hex颜色"}
+  ],
+  "weeklyPlan": [
+    {"day":"周一","title":"主题","detail":"饮食+运动具体安排","tags":["diet|exercise|rest|check"]}
+  ]
+}
+insights数量4-6条，覆盖：尿酸/血压/体重/运动/饮食/睡眠等维度。
+nextWeekGoals 4-5条关键目标。
+weeklyPlan给出完整7天计划。`,
+        messages:[{role:"user", content:prompt}]
+      })
+    });
+
+    const result = await response.json();
+    const rawText = result.content?.map(c=>c.text||'').join('') || '';
+
+    let parsed;
+    try {
+      const clean = rawText.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e){
+      throw new Error('AI返回格式错误，请重试');
+    }
+
+    renderReport(parsed, data);
+    renderPlan(parsed);
+    saveToHistory(parsed, data);
+    renderHistory();
+
+  } catch(err){
+    document.getElementById('report-content').innerHTML=`
+      <div class="loading-state">
+        <div style="font-size:40px">❌</div>
+        <div style="color:var(--red);font-weight:600">分析失败</div>
+        <div style="color:var(--t2);font-size:12px;text-align:center">${err.message||'网络错误，请重试'}</div>
+      </div>`;
+  }
+
+  btn.disabled=false;
+  btn.classList.remove('loading');
+  btn.textContent='🤖 生成本周AI健康分析';
+}
+
+function buildPrompt(data){
+  const dates=getWeekDates(curWeekOffset);
+  const dayLines=DAYS.map((d,i)=>{
+    const s=v=>data.steps[i]!==null?`${data.steps[i]}步`:'未记录';
+    const c=v=>data.cardio[i]!==null?`有氧${data.cardio[i]}min`:'';
+    const st=v=>data.stretch[i]!==null?`拉伸${data.stretch[i]}min`:'';
+    const cal=v=>data.cal[i]!==null?`${data.cal[i]}kcal`:'未记录';
+    const w=v=>data.water[i]!==null?`饮水${data.water[i]}ml`:'';
+    const p=v=>data.purine[i]!==null&&data.purine[i]>0?`⚠️高嘌呤食物`:'';
+    const bp=v=>data.sbp[i]!==null?`血压${data.sbp[i]}mmHg`:'';
+    const wt=v=>data.weight[i]!==null?`体重${data.weight[i]}kg`:'';
+    const sl=v=>data.sleep[i]!==null?`睡眠${data.sleep[i]}h`:'';
+    return `周${d}(${fmtDate(dates[i])}): 步数${s()} ${c()} ${st()} | 热量${cal()} ${w()} ${p()} | ${bp()} ${wt()} ${sl()}`.replace(/\s+/g,' ').trim();
+  }).join('\n');
+
+  const weekRange=`${dates[0].getFullYear()}.${fmtDate(dates[0])} — ${fmtDate(dates[6])}`;
+
+  return `请分析束海峰本周（${weekRange}）的健康数据，结合其体检异常情况给出专业建议。
+
+本周每日数据：
+${dayLines}
+
+本周汇总：
+- 平均步数：${avg(data.steps)?.toFixed(0)||'无数据'}步
+- 有氧运动：共${sum(data.cardio).toFixed(0)}分钟，运动${countFilled(data.cardio)}天
+- 平均热量：${avg(data.cal)?.toFixed(0)||'无数据'}kcal
+- 平均饮水：${avg(data.water)?.toFixed(0)||'无数据'}ml
+- 高嘌呤饮食次数：${sum(data.purine)}次
+- 血压超130次数：${countAbove(data.sbp,130)}天
+- 体重变化：${data.weight.filter(v=>v!==null).length>=2 ? (data.weight.filter(v=>v!==null).slice(-1)[0]-data.weight.filter(v=>v!==null)[0]).toFixed(1)+'kg' : '数据不足'}
+- 平均睡眠：${avg(data.sleep)?.toFixed(1)||'无数据'}h
+- 睡眠不足6小时天数：${countBelow(data.sleep,6)}天
+
+请重点分析：血尿酸风险因素（高嘌呤、饮水不足）、血压趋势、体重进展、运动是否达标、颈腰椎保护（拉伸是否坚持）。`;
+}
+
+// ════════════════════════════════
+// RENDER REPORT
+// ════════════════════════════════
+function renderReport(d, raw){
+  const scoreOffset = 201 - (201 * d.weekScore / 100);
+  const html=`
+    <div class="score-banner">
+      <div class="sb-top">
+        <div>
+          <div class="sb-label">本周健康评分</div>
+          <div class="sb-score">${d.weekScore}</div>
+          <div class="sb-grade">${d.grade} · ${getWeekDates(curWeekOffset)[0].getFullYear()}年第${getWeekNum(getWeekDates(curWeekOffset)[0])}周</div>
+        </div>
+        <svg class="sb-ring" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+          <circle cx="40" cy="40" r="32" fill="none" stroke="url(#rg)" stroke-width="6"
+            stroke-dasharray="201" stroke-dashoffset="${scoreOffset}" stroke-linecap="round"
+            transform="rotate(-90 40 40)"/>
+          <defs>
+            <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4f8ef7"/>
+              <stop offset="100%" stop-color="#22c55e"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="sb-metrics">
+        <div class="sb-m">
+          <div class="sb-m-val" style="color:#4ade80">${d.avgSteps?.toLocaleString()||'—'}</div>
+          <div class="sb-m-key">均步数</div>
+        </div>
+        <div class="sb-m">
+          <div class="sb-m-val" style="color:#60a5fa">${d.avgCalories||'—'}</div>
+          <div class="sb-m-key">均热量</div>
+        </div>
+        <div class="sb-m">
+          <div class="sb-m-val" style="color:#a78bfa">${d.avgSleep||'—'}h</div>
+          <div class="sb-m-key">均睡眠</div>
+        </div>
+        <div class="sb-m">
+          <div class="sb-m-val" style="color:#fb923c">${d.exerciseDays||'—'}天</div>
+          <div class="sb-m-key">运动天</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-hdr" style="margin:16px 0 10px">
+      <div class="sec-title">🧠 AI健康洞察</div>
+    </div>
+    <div class="insight-list">
+      ${(d.insights||[]).map(ins=>`
+        <div class="insight insight-${ins.type} ins-${ins.type}">
+          <div class="ins-icon">${ins.icon}</div>
+          <div class="ins-body">
+            <div class="ins-title">${ins.title}</div>
+            <div class="ins-text">${ins.text}</div>
+            <div class="ins-action">${ins.action}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('report-content').innerHTML=html;
+  showToast('✓ 分析报告已生成');
+}
+
+// ════════════════════════════════
+// RENDER PLAN
+// ════════════════════════════════
+function renderPlan(d){
+  const tagClass={'diet':'tag-diet','exercise':'tag-ex','rest':'tag-rest','check':'tag-check'};
+  const tagLabel={'diet':'饮食','exercise':'运动','rest':'休息','check':'检查'};
+
+  const goalsHtml = (d.nextWeekGoals||[]).map(g=>`
+    <div class="goal-item">
+      <div class="goal-icon">${g.icon}</div>
+      <div class="goal-body">
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-desc">${g.desc}</div>
+      </div>
+      <div class="goal-val" style="color:${g.color||'#4f8ef7'}">${g.value}</div>
+    </div>
+  `).join('');
+
+  const planHtml = (d.weeklyPlan||[]).map(p=>`
+    <div class="plan-day">
+      <div class="plan-day-label">${p.day}</div>
+      <div class="plan-day-content">
+        <div class="plan-day-title">${p.title}</div>
+        <div style="margin:4px 0">${(p.tags||[]).map(t=>`<span class="plan-tag ${tagClass[t]||'tag-diet'}">${tagLabel[t]||t}</span>`).join('')}</div>
+        <div class="plan-day-detail">${p.detail}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('plan-content').innerHTML=`
+    <div class="sec-hdr" style="margin-bottom:10px">
+      <div class="sec-title">🎯 下周核心目标</div>
+    </div>
+    <div class="goals-grid">${goalsHtml}</div>
+
+    <div class="sec-hdr" style="margin-bottom:10px">
+      <div class="sec-title">📅 下周每日计划</div>
+    </div>
+    <div class="plan-card">
+      <div class="plan-header">📋 个性化健康计划 · 基于本周数据调整</div>
+      ${planHtml}
+    </div>
+    <div style="height:8px"></div>
+  `;
+}
+
+// ════════════════════════════════
+// HISTORY
+// ════════════════════════════════
+function saveToHistory(analysis, raw){
+  const dates=getWeekDates(curWeekOffset);
+  const wn=getWeekNum(dates[0]);
+  const yr=dates[0].getFullYear();
+  const key=`${yr}-W${wn}`;
+  // Remove if exists
+  weekHistory=weekHistory.filter(h=>h.key!==key);
+  weekHistory.unshift({
+    key, wn, yr,
+    range:`${yr}.${fmtDate(dates[0])} — ${fmtDate(dates[6])}`,
+    score:analysis.weekScore,
+    grade:analysis.grade,
+    avgWeight: avg(raw.weight),
+    exerciseDays: analysis.exerciseDays,
+    ts: Date.now()
+  });
+  if(weekHistory.length>20) weekHistory=weekHistory.slice(0,20);
+  localStorage.setItem('wh_history', JSON.stringify(weekHistory));
+}
+
+function renderHistory(){
+  if(!weekHistory.length){
+    document.getElementById('hist-list').innerHTML='<div class="empty">完成第一次分析后，记录将出现在这里</div>';
+    return;
+  }
+  const scores=weekHistory.map(h=>h.score).filter(Boolean);
+  const avgScore=scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
+  const weights=weekHistory.map(h=>h.avgWeight).filter(Boolean);
+  const wtChange=weights.length>=2 ? (weights[0]-weights[weights.length-1]).toFixed(1) : '—';
+
+  const statsHtml=`
+    <div class="qstat"><div class="qstat-val" style="color:var(--a)">${weekHistory.length}</div><div class="qstat-key">已记录周数</div></div>
+    <div class="qstat"><div class="qstat-val" style="color:var(--green)">${avgScore}</div><div class="qstat-key">平均评分</div></div>
+    <div class="qstat"><div class="qstat-val" style="color:var(--orange)">${wtChange!=='—'?'-'+wtChange:'—'}</div><div class="qstat-key">体重变化kg</div></div>
+    <div class="qstat"><div class="qstat-val" style="color:var(--purple)">${weekHistory.length}</div><div class="qstat-key">坚持周数</div></div>
+  `;
+  document.getElementById('hist-stats').innerHTML=statsHtml;
+
+  const scoreColor=s=>s>=80?'#22c55e':s>=65?'#4f8ef7':s>=50?'#eab308':'#f43f5e';
+  const scoreBg=s=>s>=80?'rgba(34,197,94,.12)':s>=65?'rgba(79,142,247,.12)':s>=50?'rgba(234,179,8,.12)':'rgba(244,63,94,.12)';
+
+  const listHtml=weekHistory.map(h=>`
+    <div class="hist-item">
+      <div class="hist-score-badge" style="background:${scoreBg(h.score)};color:${scoreColor(h.score)}">${h.score}</div>
+      <div class="hist-info">
+        <div class="hist-week">${h.yr}年 第${h.wn}周</div>
+        <div class="hist-range">${h.range}</div>
+        <div class="hist-tags">
+          <span class="hist-tag" style="background:${scoreBg(h.score)};color:${scoreColor(h.score)}">${h.grade}</span>
+          ${h.exerciseDays ? `<span class="hist-tag" style="background:rgba(251,146,60,.1);color:#fb923c">运动${h.exerciseDays}天</span>` : ''}
+          ${h.avgWeight ? `<span class="hist-tag" style="background:rgba(167,139,250,.1);color:#c4b5fd">${h.avgWeight.toFixed(1)}kg</span>` : ''}
+        </div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+  `).join('');
+  document.getElementById('hist-list').innerHTML=listHtml;
+}
+
+// ════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════
+function goTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  const map={'input':0,'report':1,'plan':2,'history':3};
+  document.querySelectorAll('.tab')[map[id]]?.classList.add('on');
+  document.querySelectorAll('.bni').forEach((n,i)=>n.classList.toggle('on',i===map[id]));
+}
+
+function goBnav(idx, id){
+  goTab(id);
+}
+
+// ════════════════════════════════
+// TOAST
+// ════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ════════════════════════════════
+// START
+// ════════════════════════════════
+init();
+
+// ════════════════════════════════
+// PWA — Service Worker 注册
+// ════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('[PWA] Service Worker 已注册', reg.scope))
+      .catch(err => console.log('[PWA] 注册失败', err));
+  });
+}
+
+// ════════════════════════════════
+// PWA — 安装提示
+// ════════════════════════════════
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  hideInstallBanner();
+  showToast('✓ 已添加到桌面！');
+});
+
+function showInstallBanner() {
+  if (document.getElementById('install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = 'position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1e3a5f,#0f2746);border:1px solid rgba(79,142,247,.3);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;z-index:1000;width:calc(100% - 40px);max-width:390px;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:fadeUp .4s ease;';
+  banner.innerHTML = `
+    <img src="icon-192.png" style="width:40px;height:40px;border-radius:10px;flex-shrink:0">
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:700;color:#e2e8f0">添加到手机桌面</div>
+      <div style="font-size:11px;color:#8899b0;margin-top:2px">像App一样使用，支持离线</div>
+    </div>
+    <button onclick="installApp()" style="background:linear-gradient(135deg,#4f8ef7,#00d4c8);border:none;border-radius:10px;padding:8px 14px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">安装</button>
+    <button onclick="hideInstallBanner()" style="background:transparent;border:none;color:#3d5070;font-size:20px;cursor:pointer;padding:0 2px;line-height:1;">×</button>
+  `;
+  document.body.appendChild(banner);
+}
+function hideInstallBanner() { document.getElementById('install-banner')?.remove(); }
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r => {
+    if (r.outcome === 'accepted') showToast('✓ 正在安装...');
+    deferredPrompt = null;
+    hideInstallBanner();
+  });
+}
+
+// URL 参数快捷跳转
+const _p = new URLSearchParams(window.location.search);
+if (_p.get('tab')) setTimeout(() => goTab(_p.get('tab')), 100);
+</script>
+</body>
+</html>

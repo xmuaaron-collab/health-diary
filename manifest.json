@@ -1,0 +1,40 @@
+{
+  "name": "束海峰健康日记",
+  "short_name": "健康日记",
+  "description": "个人健康监测与AI周报分析",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#4f8ef7",
+  "orientation": "portrait",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "fitness"],
+  "shortcuts": [
+    {
+      "name": "今日录入",
+      "short_name": "录入",
+      "url": "/?tab=input",
+      "description": "快速录入今日健康数据"
+    },
+    {
+      "name": "AI周报",
+      "short_name": "周报",
+      "url": "/?tab=report",
+      "description": "查看AI健康分析报告"
+    }
+  ]
+}

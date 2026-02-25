@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康日记 · 部署指南</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #070b14; --bg2: #0d1424; --bg3: #131c30;
+  --card: #111827; --line: rgba(255,255,255,0.07);
+  --a: #4f8ef7; --a2: #00d4c8;
+  --green: #22c55e; --yellow: #eab308; --red: #f43f5e; --orange: #fb923c;
+  --text: #e2e8f0; --t2: #8899b0; --t3: #3d5070;
+  --font: 'Noto Sans SC', sans-serif; --mono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;
+  background-image:radial-gradient(ellipse 60% 40% at 20% 0%, rgba(79,142,247,.07) 0%, transparent 60%)}
+.wrap{max-width:780px;margin:0 auto;padding:40px 24px 80px}
+
+/* Header */
+.hero{text-align:center;padding:48px 0 40px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(79,142,247,.1);
+  border:1px solid rgba(79,142,247,.2);border-radius:30px;padding:6px 16px;
+  font-size:12px;color:var(--a);font-weight:600;letter-spacing:.05em;margin-bottom:16px}
+.hero h1{font-size:36px;font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(135deg,#e2e8f0,#4f8ef7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.hero p{font-size:15px;color:var(--t2);line-height:1.7}
+
+/* Method Cards */
+.methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:40px}
+@media(max-width:640px){.methods{grid-template-columns:1fr}}
+.method-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:20px;position:relative;overflow:hidden;transition:.2s}
+.method-card.recommended{border-color:rgba(79,142,247,.35);
+  background:linear-gradient(135deg,rgba(79,142,247,.06),var(--card))}
+.rec-badge{position:absolute;top:12px;right:12px;
+  background:var(--a);color:#fff;font-size:10px;font-weight:700;
+  padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.method-icon{font-size:28px;margin-bottom:12px}
+.method-title{font-size:15px;font-weight:700;margin-bottom:6px}
+.method-desc{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:12px}
+.method-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:3px 8px;border-radius:8px;font-weight:600}
+.tag-green{background:rgba(34,197,94,.12);color:#4ade80}
+.tag-yellow{background:rgba(234,179,8,.12);color:#facc15}
+.tag-red{background:rgba(244,63,94,.12);color:#fb7185}
+.tag-blue{background:rgba(79,142,247,.12);color:#60a5fa}
+
+/* Steps */
+.section{margin-bottom:48px}
+.section-title{font-size:20px;font-weight:800;margin-bottom:6px;
+  display:flex;align-items:center;gap:10px}
+.section-sub{font-size:13px;color:var(--t2);margin-bottom:20px}
+.step-list{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step-num{width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#fff;flex-shrink:0;font-family:var(--mono)}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.step-detail{font-size:13px;color:var(--t2);line-height:1.7}
+.step-code{
+  background:var(--bg3);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin-top:10px;
+  font-family:var(--mono);font-size:12px;color:#93c5fd;
+  overflow-x:auto;white-space:pre;
+}
+.step-img-placeholder{
+  background:var(--bg3);border:1px solid var(--line);border-radius:10px;
+  padding:16px;margin-top:10px;text-align:center;
+  font-size:12px;color:var(--t3);
+}
+.step-link{color:var(--a);text-decoration:none;font-weight:600}
+.step-link:hover{text-decoration:underline}
+.tip-box{background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.2);
+  border-radius:10px;padding:12px 14px;margin-top:10px;
+  font-size:12px;color:#facc15;line-height:1.6}
+.tip-box.green{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.2);color:#4ade80}
+.tip-box.blue{background:rgba(79,142,247,.07);border-color:rgba(79,142,247,.2);color:#93c5fd}
+
+/* Comparison Table */
+.table-wrap{overflow-x:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* CTA */
+.cta-box{background:linear-gradient(135deg,#0f2746,#061830);
+  border:1px solid rgba(79,142,247,.25);border-radius:20px;
+  padding:28px;text-align:center;margin-top:32px}
+.cta-title{font-size:20px;font-weight:800;margin-bottom:8px}
+.cta-sub{font-size:13px;color:var(--t2);margin-bottom:20px;line-height:1.6}
+.cta-btn{display:inline-block;background:linear-gradient(135deg,#4f8ef7,#00d4c8);
+  color:#fff;padding:13px 32px;border-radius:12px;font-weight:700;
+  text-decoration:none;font-size:14px;letter-spacing:.02em}
+
+/* File list */
+.file-list{background:var(--bg3);border:1px solid var(--line);border-radius:12px;
+  padding:16px;margin-top:10px}
+.file-item{display:flex;align-items:center;gap:10px;padding:7px 0;
+  border-bottom:1px solid var(--line)}
+.file-item:last-child{border-bottom:none}
+.file-icon{font-size:16px;width:24px;flex-shrink:0}
+.file-name{font-family:var(--mono);font-size:12px;color:#93c5fd;flex:1}
+.file-desc{font-size:11px;color:var(--t3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">📱 手机部署完整指南</div>
+    <h1>把健康日记装进手机</h1>
+    <p>三种方案，从最简单到最完整<br>推荐使用 Vercel 免费部署，5分钟完成，一个链接全设备可用</p>
+  </div>
+
+  <!-- 方案对比 -->
+  <div class="section">
+    <div class="section-title">🗺️ 选择适合您的方案</div>
+    <div class="section-sub">根据您的需求选择，方案一最快但需联网，方案二推荐，方案三完全本地</div>
+    <div class="methods">
+      <div class="method-card recommended">
+        <div class="rec-badge">推荐</div>
+        <div class="method-icon">☁️</div>
+        <div class="method-title">方案一：Vercel 免费部署</div>
+        <div class="method-desc">上传到 GitHub → 一键部署到 Vercel，获得专属网址，手机添加到桌面即像App</div>
+        <div class="method-tags">
+          <span class="tag tag-green">永久免费</span>
+          <span class="tag tag-blue">5分钟搞定</span>
+          <span class="tag tag-green">自动HTTPS</span>
+          <span class="tag tag-yellow">需要网络</span>
+        </div>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">📂</div>
+        <div class="method-title">方案二：本地文件直接用</div>
+        <div class="method-desc">把 HTML 文件传到手机，用浏览器打开，添加书签到桌面，零成本最简单</div>
+        <div class="method-tags">
+          <span class="tag tag-green">无需网络</span>
+          <span class="tag tag-green">零成本</span>
+          <span class="tag tag-red">无法AI分析</span>
+          <span class="tag tag-yellow">体验略差</span>
+        </div>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">🏠</div>
+        <div class="method-title">方案三：群晖/NAS 自托管</div>
+        <div class="method-desc">部署在家里的 NAS 或路由器，局域网访问，数据完全私有</div>
+        <div class="method-tags">
+          <span class="tag tag-green">数据私有</span>
+          <span class="tag tag-blue">局域网极快</span>
+          <span class="tag tag-red">需要NAS</span>
+          <span class="tag tag-yellow">稍复杂</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案一详细步骤 -->
+  <div class="section">
+    <div class="section-title">☁️ 方案一：Vercel 部署（推荐）</div>
+    <div class="section-sub">完全免费，部署后获得 https://你的名字.vercel.app 这样的专属网址</div>
+
+    <div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px">
+      <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:14px;letter-spacing:.05em">📦 您需要上传的文件</div>
+      <div class="file-list">
+        <div class="file-item">
+          <div class="file-icon">📄</div>
+          <div class="file-name">index.html</div>
+          <div class="file-desc">主应用文件（已在附件中）</div>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">📋</div>
+          <div class="file-name">manifest.json</div>
+          <div class="file-desc">PWA 配置（告诉手机这是个App）</div>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">⚙️</div>
+          <div class="file-name">sw.js</div>
+          <div class="file-desc">Service Worker（实现离线缓存）</div>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">🖼️</div>
+          <div class="file-name">icon-192.png</div>
+          <div class="file-desc">手机桌面图标（小）</div>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">🖼️</div>
+          <div class="file-name">icon-512.png</div>
+          <div class="file-desc">手机桌面图标（大）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">注册 GitHub 账号（已有则跳过）</div>
+          <div class="step-detail">打开 <a class="step-link" href="https://github.com" target="_blank">github.com</a>，点右上角 Sign up，用邮箱注册，免费</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">新建仓库</div>
+          <div class="step-detail">登录后点右上角 <strong style="color:#e2e8f0">+</strong> → New repository，填写仓库名如 <code style="background:var(--bg3);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:11px">health-diary</code>，选 Public，点 Create repository</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">上传全部5个文件</div>
+          <div class="step-detail">进入仓库页面，点 <strong style="color:#4f8ef7">Add file → Upload files</strong>，把5个文件全部拖入，点 Commit changes 确认</div>
+          <div class="tip-box blue">💡 把下载的 zip 包解压后，5个文件在同一个文件夹里，一起选中拖入即可</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">注册 Vercel 并连接 GitHub</div>
+          <div class="step-detail">打开 <a class="step-link" href="https://vercel.com" target="_blank">vercel.com</a>，点 Sign Up → Continue with GitHub，授权登录</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">一键部署</div>
+          <div class="step-detail">在 Vercel 控制台点 <strong style="color:#4f8ef7">New Project</strong>，找到刚才的 health-diary 仓库，点 Import → Deploy。约30秒完成</div>
+          <div class="tip-box green">✓ 部署成功后会显示一个网址，格式类似：https://health-diary-xxx.vercel.app</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">手机添加到桌面</div>
+          <div class="step-detail">
+            <strong style="color:#e2e8f0">华为/鸿蒙：</strong>用华为浏览器打开网址 → 右下角菜单（三个点）→ 添加到桌面<br><br>
+            <strong style="color:#e2e8f0">安卓 Chrome：</strong>打开网址 → 右上角菜单 → 添加到主屏幕<br><br>
+            <strong style="color:#e2e8f0">iPhone Safari：</strong>打开网址 → 底部分享按钮 → 添加到主屏幕
+          </div>
+          <div class="tip-box">⚠️ 华为手机推荐用自带的「华为浏览器」打开，添加到桌面后图标和原生App一样</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案二 -->
+  <div class="section">
+    <div class="section-title">📂 方案二：直接传到手机（最简单）</div>
+    <div class="section-sub">只能用作离线记录，AI分析功能仍需联网，数据存在手机本地</div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">把 index.html 传到手机</div>
+          <div class="step-detail">微信发给自己 → 手机端保存到本地 / 用数据线传 / 通过华为分享传输</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">用华为浏览器打开</div>
+          <div class="step-detail">在文件管理器找到 index.html，选择用「华为浏览器」打开（不是微信内置浏览器）</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">添加到桌面</div>
+          <div class="step-detail">浏览器右下角菜单 → 添加到桌面，以后直接点桌面图标打开</div>
+          <div class="tip-box">⚠️ 本方案AI分析功能需要联网，且每次重新打开文件可能需要重新找位置</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案三 -->
+  <div class="section">
+    <div class="section-title">🏠 方案三：群晖NAS 自托管</div>
+    <div class="section-sub">如果您有群晖 NAS，这是数据最私密的方案</div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">上传文件到 NAS</div>
+          <div class="step-detail">群晖 File Station → 在 web 目录（/volume1/web）新建文件夹 health，上传全部5个文件</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">开启 Web Station</div>
+          <div class="step-detail">套件中心安装 Web Station → 创建虚拟主机，根目录指向 /volume1/web/health</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">手机局域网访问</div>
+          <div class="step-detail">手机和 NAS 在同一 WiFi 下，浏览器输入 NAS 的局域网 IP 地址访问，然后添加到桌面</div>
+          <div class="tip-box blue">💡 若需要在外网也能访问，可以在群晖开启 QuickConnect 或配置 DDNS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案对比表 -->
+  <div class="section">
+    <div class="section-title">📊 三种方案对比</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th>方案一 Vercel</th>
+            <th>方案二 本地文件</th>
+            <th>方案三 NAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>部署难度</td><td>⭐⭐ 中</td><td>⭐ 最简单</td><td>⭐⭐⭐ 稍复杂</td></tr>
+          <tr><td>费用</td><td>🆓 完全免费</td><td>🆓 零成本</td><td>需要有NAS</td></tr>
+          <tr><td>访问方式</td><td>全球任何地方</td><td>仅本机</td><td>局域网/公网</td></tr>
+          <tr><td>AI分析功能</td><td>✅ 完整支持</td><td>✅ 联网时可用</td><td>✅ 完整支持</td></tr>
+          <tr><td>离线使用</td><td>✅ PWA 离线缓存</td><td>✅ 完全离线</td><td>局域网内可用</td></tr>
+          <tr><td>数据隐私</td><td>数据存手机本地</td><td>✅ 完全本地</td><td>✅ 完全私有</td></tr>
+          <tr><td>多设备同步</td><td>✅ 同账号可共享</td><td>❌</td><td>局域网内可</td></tr>
+          <tr><td>推荐人群</td><td>大多数用户</td><td>不想折腾的</td><td>有NAS的用户</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section">
+    <div class="section-title">❓ 常见问题</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="tip-box blue">
+        <strong>Q: 数据会丢失吗？</strong><br>
+        数据存储在手机浏览器的 localStorage 里，只要不清除浏览器数据就永久保留。建议定期在「历史」页面截图备份。
+      </div>
+      <div class="tip-box blue">
+        <strong>Q: 华为浏览器和Chrome，用哪个？</strong><br>
+        华为手机推荐用自带的「华为浏览器」，添加到桌面后体验最接近原生App（全屏、无地址栏）。
+      </div>
+      <div class="tip-box blue">
+        <strong>Q: 换手机后数据怎么迁移？</strong><br>
+        目前数据存在浏览器本地，换机需手动导出。后续可以考虑升级加入华为账号云同步功能。
+      </div>
+      <div class="tip-box blue">
+        <strong>Q: AI分析需要额外付费吗？</strong><br>
+        AI分析功能调用的是 Anthropic Claude API，目前在此平台使用不需要额外付费。
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-box">
+    <div class="cta-title">🚀 准备好了吗？</div>
+    <div class="cta-sub">
+      下载包含全部5个文件的压缩包<br>
+      按照方案一步骤，5分钟内完成部署<br>
+      <span style="color:var(--t3);font-size:12px">如遇到任何问题，可以截图发给我，我来帮您解决</span>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <span style="background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);color:#60a5fa;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600">📦 全部文件已在下载包中</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
